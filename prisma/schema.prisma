@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int                  @id @default(autoincrement())
+  name               String
+  email              String               @unique
+  password           String
+  phone              String?
+  role               Role                 @default(MEMBER)
+  zoneId             Int?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  age                Int?
+  firstName          String?
+  gender             Gender?
+  middleName         String?
+  sirName            String?
+  profileImage       String?
+  cellsLed           Cell[]               @relation("CellLeader")
+  CellWeeklyReport   CellWeeklyReport[]
+  createdEvents      Event[]              @relation("EventCreator")
+  eventRegistrations EventRegistration[]
+  followups          HarvestRecord[]      @relation("FollowUpRelation")
+  harvests           HarvestRecord[]      @relation("HarvesterRelation")
+  resetTokens        PasswordResetToken[]
+  qrTokens           QRCodeToken[]
+  zone               Zone?                @relation(fields: [zoneId], references: [id])
+  zonesLed           Zone[]               @relation("ZoneLeader")
+}
+
+model Zone {
+  id                  Int                   @id @default(autoincrement())
+  name                String
+  leaderId            Int?
+  cells               Cell[]
+  CellWeeklyReport    CellWeeklyReport[]
+  users               User[]
+  weeklyReports       WeeklyReport[]
+  leader              User?                 @relation("ZoneLeader", fields: [leaderId], references: [id])
+  ZoneWeeklyAggregate ZoneWeeklyAggregate[]
+}
+
+model Cell {
+  id               Int                @id @default(autoincrement())
+  name             String
+  zoneId           Int
+  leaderId         Int?
+  leader           User?              @relation("CellLeader", fields: [leaderId], references: [id])
+  zone             Zone               @relation(fields: [zoneId], references: [id])
+  CellWeeklyReport CellWeeklyReport[]
+}
+
+model Event {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  description   String?
+  eventDate     DateTime
+  location      String
+  type          EventType
+  createdById   Int?
+  posterUrl     String?
+  createdBy     User?               @relation("EventCreator", fields: [createdById], references: [id])
+  registrations EventRegistration[]
+  qrTokens      QRCodeToken[]
+}
+
+model EventRegistration {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  eventId    Int
+  attended   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  rsvpStatus String?
+  event      Event    @relation(fields: [eventId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, eventId])
+}
+
+model HarvestRecord {
+  id             Int      @id @default(autoincrement())
+  harvesterId    Int
+  convertName    String
+  location       String
+  followUpId     Int?
+  createdAt      DateTime @default(now())
+  followUpPerson User?    @relation("FollowUpRelation", fields: [followUpId], references: [id])
+  harvester      User     @relation("HarvesterRelation", fields: [harvesterId], references: [id])
+}
+
+model WeeklyReport {
+  id        Int      @id @default(autoincrement())
+  zoneId    Int
+  date      DateTime
+  sundayAtt Int
+  cellAtt   Int
+  zoneAtt   Int
+  summary   String?
+  zone      Zone     @relation(fields: [zoneId], references: [id])
+}
+
+model CellWeeklyReport {
+  id              Int          @id @default(autoincrement())
+  cellId          Int
+  zoneId          Int
+  reportDate      DateTime
+  men             Int          @default(0)
+  women           Int          @default(0)
+  youth           Int          @default(0)
+  children        Int          @default(0)
+  visitors        Int          @default(0)
+  newBelievers    Int          @default(0)
+  baptisms        Int          @default(0)
+  classAttendance Int          @default(0)
+  evangelism      Int          @default(0)
+  funerals        Int          @default(0)
+  weddings        Int          @default(0)
+  thanksgiving    Int          @default(0)
+  followUps       Int          @default(0)
+  activities      String?
+  prayerRequests  String[]     @default([])
+  testimonies     String[]     @default([])
+  status          ReportStatus @default(DRAFT)
+  submittedById   Int?
+  submittedAt     DateTime?
+  reviewedAt      DateTime?
+  approvedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  cell            Cell         @relation(fields: [cellId], references: [id])
+  submittedBy     User?        @relation(fields: [submittedById], references: [id])
+  zone            Zone         @relation(fields: [zoneId], references: [id])
+
+  @@index([zoneId, reportDate])
+  @@index([cellId, reportDate])
+  @@index([submittedById])
+  @@index([submittedAt])
+}
+
+model ZoneWeeklyAggregate {
+  id                   Int          @id @default(autoincrement())
+  zoneId               Int
+  periodStart          DateTime
+  periodEnd            DateTime
+  totalMen             Int          @default(0)
+  totalWomen           Int          @default(0)
+  totalYouth           Int          @default(0)
+  totalChildren        Int          @default(0)
+  totalVisitors        Int          @default(0)
+  totalNewBelievers    Int          @default(0)
+  totalBaptisms        Int          @default(0)
+  totalClassAttendance Int          @default(0)
+  totalEvangelism      Int          @default(0)
+  funerals             Int          @default(0)
+  weddings             Int          @default(0)
+  thanksgiving         Int          @default(0)
+  followUps            Int          @default(0)
+  cellsCount           Int          @default(0)
+  reportDate           DateTime     @default(now())
+  status               ReportStatus @default(DRAFT)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  zone                 Zone         @relation(fields: [zoneId], references: [id])
+
+  @@index([zoneId, periodStart, periodEnd])
+  @@index([reportDate])
+}
+
+model HalfYearDevelopmentReport {
+  id                   Int          @id @default(autoincrement())
+  periodLabel          String
+  periodStart          DateTime
+  periodEnd            DateTime
+  totalAttendance      Int          @default(0)
+  totalSalvations      Int          @default(0)
+  totalBaptisms        Int          @default(0)
+  totalVisitors        Int          @default(0)
+  totalClassAttendance Int          @default(0)
+  activeZones          Int          @default(0)
+  activeCells          Int          @default(0)
+  growthRate           Float        @default(0)
+  financialIncome      Int          @default(0)
+  financialExpenses    Int          @default(0)
+  projects             String[]     @default([])
+  leadershipNotes      String?
+  achievements         String[]     @default([])
+  challenges           String[]     @default([])
+  futureGoals          String[]     @default([])
+  status               ReportStatus @default(DRAFT)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@index([periodStart, periodEnd])
+}
+
+model QRCodeToken {
+  id        Int        @id @default(autoincrement())
+  userId    Int?
+  qrCode    String     @unique
+  token     String     @unique
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+  eventId   Int?
+  type      QRCodeType @default(MEMBERSHIP)
+  event     Event?     @relation(fields: [eventId], references: [id])
+  user      User?      @relation(fields: [userId], references: [id])
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+  APPROVED
+  PUBLISHED
+}
+
+enum Role {
+  ADMIN
+  LEADER
+  EVANGELIST
+  MEMBER
+}
+
+enum EventType {
+  YOUTH
+  HARVEST
+  CHURCH_SERVICE
+  OTHER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum QRCodeType {
+  MEMBERSHIP
+  EVENT
+  RSVP
+}
