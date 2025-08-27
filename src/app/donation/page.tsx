@@ -80,29 +80,17 @@ export default function DonationPage(){
     }
     setSubmitting(true);
     try {
-      const res = await fetch('/api/payments/selcom/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: parsedAmount,
-          currency,
-          type,
-          note,
-          donor: anonymous ? {} : { name, email },
-          method,
-          mobileNetwork: method==='mobile' ? mobileNetwork : undefined,
-          bankDetails: method==='bank' ? bank : undefined,
-          recurring,
-          frequency,
-        })
-      });
-      const j = await res.json();
-      if (!res.ok || !j.success) throw new Error(j.message || 'Failed to create payment');
-      if (j.redirectUrl) {
-        window.location.href = j.redirectUrl;
-        return; // Don't clear state when redirecting
-      }
-      showToast('info', 'Order created. Awaiting next step.');
+      // TODO: Implement payment processing
+      showToast('success', 'Thank you for your donation! Payment processing will be implemented.');
+      
+      // For now, just show a success message and clear the form
+      setTimeout(() => {
+        setAmount('');
+        setNote('');
+        setName('');
+        setEmail('');
+      }, 1500);
+      
     } catch (err:any) {
       showToast('error', err?.message || 'Payment init failed');
     } finally {
