@@ -8,10 +8,10 @@ datasource db {
 }
 
 model User {
-  id                 Int                  @id @default(autoincrement())
+  id                 String               @id @default(cuid())
   name               String
   email              String               @unique
-  password           String
+  password           String?
   phone              String?
   role               Role                 @default(MEMBER)
   zoneId             Int?
@@ -23,6 +23,34 @@ model User {
   middleName         String?
   sirName            String?
   profileImage       String?
+  // Enhanced fields from MariaDB integration
+  believerId         Int?                 @unique // Links to legacy tbl_believers
+  registrationNumber String?              @unique
+  registrationDate   DateTime?
+  birthDate          DateTime?
+  birthPlace         String?
+  residence          String?
+  street             String?
+  houseNumber        String?
+  houseDescription   String?
+  houseStatus        String?
+  postalAddress      String?
+  marriageStatus     MarriageStatus?
+  educationLevel     EducationLevel?
+  jobStatus          JobStatus?
+  churchPosition     ChurchPosition?
+  attendedClasses    String?
+  classLevel         String?
+  // Geographic links
+  countryId          Int?
+  regionId           Int?
+  districtId         Int?
+  // Church hierarchy links
+  serviceRegionId    Int?
+  centreId           Int?
+  areaId             Int?
+  cellId             Int?
+  // Relations
   cellsLed           Cell[]               @relation("CellLeader")
   CellWeeklyReport   CellWeeklyReport[]
   createdEvents      Event[]              @relation("EventCreator")
@@ -33,63 +61,136 @@ model User {
   qrTokens           QRCodeToken[]
   zone               Zone?                @relation(fields: [zoneId], references: [id])
   zonesLed           Zone[]               @relation("ZoneLeader")
+  accounts           Account[]
+  sessions           Session[]
+  // New relations for enhanced features
+  offerings          SundayOffering[]
+  offeringsRecorded  SundayOffering[]  @relation("OfferingRecorder")
+  country            Country?             @relation(fields: [countryId], references: [id])
+  region             Region?              @relation(fields: [regionId], references: [id])
+  district           District?            @relation(fields: [districtId], references: [id])
+  serviceRegion      ServiceRegion?       @relation(fields: [serviceRegionId], references: [id])
+  centre             ServiceCentre?       @relation(fields: [centreId], references: [id])
+  area               ServiceArea?         @relation(fields: [areaId], references: [id])
+  cell               ServiceCell?         @relation(fields: [cellId], references: [id])
 }
 
 model Zone {
   id                  Int                   @id @default(autoincrement())
   name                String
-  leaderId            Int?
+  leaderId            String?
+  areaId              Int?
+  houses              Int                   @default(0)
+  families            Int                   @default(0)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  // Relations
   cells               Cell[]
   CellWeeklyReport    CellWeeklyReport[]
   users               User[]
   weeklyReports       WeeklyReport[]
   leader              User?                 @relation("ZoneLeader", fields: [leaderId], references: [id])
+  area                ServiceArea?          @relation(fields: [areaId], references: [id])
   ZoneWeeklyAggregate ZoneWeeklyAggregate[]
+  serviceCells        ServiceCell[]
+  offerings           SundayOffering[]
 }
 
 model Cell {
   id               Int                @id @default(autoincrement())
   name             String
   zoneId           Int
-  leaderId         Int?
+  leaderId         String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  // Relations
   leader           User?              @relation("CellLeader", fields: [leaderId], references: [id])
   zone             Zone               @relation(fields: [zoneId], references: [id])
   CellWeeklyReport CellWeeklyReport[]
 }
 
 model Event {
-  id            Int                 @id @default(autoincrement())
-  name          String
-  description   String?
-  eventDate     DateTime
-  location      String
-  type          EventType
-  createdById   Int?
-  posterUrl     String?
-  createdBy     User?               @relation("EventCreator", fields: [createdById], references: [id])
-  registrations EventRegistration[]
-  qrTokens      QRCodeToken[]
+  id                Int                 @id @default(autoincrement())
+  name              String
+  description       String?
+  purpose           String?
+  targetedAudience  String?
+  eventDate         DateTime
+  endDate           DateTime?
+  location          String
+  type              EventType
+  isGuestEvent      Boolean             @default(false)
+  registrationEndDate DateTime?
+  createdById       String?
+  posterUrl         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  // Relations
+  createdBy         User?               @relation("EventCreator", fields: [createdById], references: [id])
+  registrations     EventRegistration[]
+  qrTokens          QRCodeToken[]
 }
 
 model EventRegistration {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  eventId    Int
-  attended   Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  rsvpStatus String?
-  event      Event    @relation(fields: [eventId], references: [id])
-  user       User     @relation(fields: [userId], references: [id])
+  id                Int         @id @default(autoincrement())
+  userId            String?
+  eventId           Int
+  attended           Boolean     @default(false)
+  rsvpStatus         String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  // Guest registration fields
+  isGuest            Boolean     @default(false)
+  registrationNumber String?
+  firstName          String?
+  middleName         String?
+  lastName           String?
+  gender             Gender?
+  birthDate          DateTime?
+  marriageStatus     String?
+  country            String?
+  region             String?
+  centre             String?
+  zone               String?
+  cell               String?
+  postalAddress      String?
+  phone              String?
+  email              String?
+  churchPosition     String?
+  photo              String?
+  attendingDate      DateTime?
+  recordDate         DateTime    @default(now())
+  // Guest-specific fields
+  passportNo         String?
+  title              String?
+  age                Int?
+  citizenship        String?
+  cellPhone          String?
+  workPhone          String?
+  arrivalDate        DateTime?
+  flightTimeArrival  String?
+  departureDate      DateTime?
+  flightTimeDeparture String?
+  arrangeRoom        Boolean     @default(false)
+  accompaniedWith    String?
+  accompaniedTotal   Int         @default(0)
+  roomPreference     String?
+  paymentMode        String?
+  informationSource  String?
+  // Relations
+  event              Event       @relation(fields: [eventId], references: [id])
+  user               User?       @relation(fields: [userId], references: [id])
 
   @@unique([userId, eventId])
+  @@index([eventId, isGuest])
 }
 
 model HarvestRecord {
   id             Int      @id @default(autoincrement())
-  harvesterId    Int
+  harvesterId    String
   convertName    String
   location       String
-  followUpId     Int?
+  followUpId     String?
   createdAt      DateTime @default(now())
   followUpPerson User?    @relation("FollowUpRelation", fields: [followUpId], references: [id])
   harvester      User     @relation("HarvesterRelation", fields: [harvesterId], references: [id])
@@ -128,7 +229,7 @@ model CellWeeklyReport {
   prayerRequests  String[]     @default([])
   testimonies     String[]     @default([])
   status          ReportStatus @default(DRAFT)
-  submittedById   Int?
+  submittedById   String?
   submittedAt     DateTime?
   reviewedAt      DateTime?
   approvedAt      DateTime?
@@ -202,7 +303,7 @@ model HalfYearDevelopmentReport {
 
 model QRCodeToken {
   id        Int        @id @default(autoincrement())
-  userId    Int?
+  userId    String?
   qrCode    String     @unique
   token     String     @unique
   expiresAt DateTime
@@ -215,7 +316,7 @@ model QRCodeToken {
 
 model PasswordResetToken {
   id        Int       @id @default(autoincrement())
-  userId    Int
+  userId    String
   token     String    @unique
   expiresAt DateTime
   usedAt    DateTime?
@@ -223,6 +324,154 @@ model PasswordResetToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// ===== GEOGRAPHIC HIERARCHY MODELS =====
+
+model Country {
+  id           Int      @id @default(autoincrement())
+  name         String
+  code         String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  regions      Region[]
+  users        User[]
+  serviceRegions ServiceRegion[]
+  centres      ServiceCentre[]
+}
+
+model Region {
+  id           Int      @id @default(autoincrement())
+  name         String
+  code         String   @unique
+  countryId    Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  country      Country  @relation(fields: [countryId], references: [id])
+  districts    District[]
+  users        User[]
+  serviceRegions ServiceRegion[]
+  centres      ServiceCentre[]
+}
+
+model District {
+  id           Int      @id @default(autoincrement())
+  name         String
+  code         String   @unique
+  regionId     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  region       Region   @relation(fields: [regionId], references: [id])
+  users        User[]
+  serviceRegions ServiceRegion[]
+  centres      ServiceCentre[]
+}
+
+// ===== CHURCH ORGANIZATIONAL HIERARCHY MODELS =====
+
+model ServiceRegion {
+  id           Int      @id @default(autoincrement())
+  name         String
+  code         String   @unique
+  countryId    Int
+  regionId     Int
+  districtId   Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  country      Country  @relation(fields: [countryId], references: [id])
+  region       Region   @relation(fields: [regionId], references: [id])
+  district     District @relation(fields: [districtId], references: [id])
+  centres      ServiceCentre[]
+  users        User[]
+  offerings    SundayOffering[]
+}
+
+model ServiceCentre {
+  id              Int      @id @default(autoincrement())
+  name            String
+  code            String   @unique
+  countryId       Int
+  regionId        Int
+  districtId      Int
+  serviceRegionId Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  // Relations
+  country         Country      @relation(fields: [countryId], references: [id])
+  region          Region       @relation(fields: [regionId], references: [id])
+  district        District     @relation(fields: [districtId], references: [id])
+  serviceRegion   ServiceRegion @relation(fields: [serviceRegionId], references: [id])
+  areas           ServiceArea[]
+  users           User[]
+  offerings       SundayOffering[]
+}
+
+model ServiceArea {
+  id           Int      @id @default(autoincrement())
+  name         String
+  code         String   @unique
+  centreId     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  centre       ServiceCentre @relation(fields: [centreId], references: [id])
+  zones        Zone[]
+  users        User[]
+  offerings    SundayOffering[]
+}
+
+model ServiceCell {
+  id           Int      @id @default(autoincrement())
+  name         String
+  houses       Int      @default(0)
+  families     Int      @default(0)
+  zoneId       Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  // Relations
+  zone         Zone     @relation(fields: [zoneId], references: [id])
+  users        User[]
+  offerings    SundayOffering[]
+}
+
+// ===== FINANCIAL MODELS =====
+
+model SundayOffering {
+  id              Int      @id @default(autoincrement())
+  userId          String
+  registrationNumber String?
+  serviceRegionId Int?
+  centreId        Int?
+  areaId          Int?
+  zoneId          Int?
+  cellId          Int?
+  sundayDate      DateTime
+  tithe           Float    @default(0)
+  charity         Float    @default(0)
+  gratitude       Float    @default(0)
+  gospel          Float    @default(0)
+  firstfruits     Float    @default(0)
+  construction    Float    @default(0)
+  others          Float    @default(0)
+  total           Float    @default(0)
+  recordedById    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  // Relations
+  user            User     @relation(fields: [userId], references: [id])
+  recordedBy      User     @relation("OfferingRecorder", fields: [recordedById], references: [id])
+  serviceRegion   ServiceRegion? @relation(fields: [serviceRegionId], references: [id])
+  centre          ServiceCentre? @relation(fields: [centreId], references: [id])
+  area            ServiceArea?   @relation(fields: [areaId], references: [id])
+  zone            Zone?    @relation(fields: [zoneId], references: [id])
+  cell            ServiceCell?   @relation(fields: [cellId], references: [id])
+
+  @@index([userId, sundayDate])
+  @@index([sundayDate])
 }
 
 enum ReportStatus {
@@ -244,6 +493,11 @@ enum EventType {
   YOUTH
   HARVEST
   CHURCH_SERVICE
+  CONFERENCE
+  SEMINAR
+  WORKSHOP
+  OUTREACH
+  FELLOWSHIP
   OTHER
 }
 
@@ -257,4 +511,75 @@ enum QRCodeType {
   MEMBERSHIP
   EVENT
   RSVP
+}
+
+enum MarriageStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  OTHER
+}
+
+enum EducationLevel {
+  NONE
+  PRIMARY
+  SECONDARY
+  DIPLOMA
+  DEGREE
+  MASTERS
+  PHD
+  OTHER
+}
+
+enum JobStatus {
+  EMPLOYED
+  SELF_EMPLOYED
+  UNEMPLOYED
+  STUDENT
+  RETIRED
+  OTHER
+}
+
+enum ChurchPosition {
+  MEMBER
+  DEACON
+  ELDER
+  PASTOR
+  BISHOP
+  OTHER
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }

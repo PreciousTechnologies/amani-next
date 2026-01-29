@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     
     // Remove old profile image if exists
     const user = await prisma.user.findUnique({
-      where: { id: parseInt(session.user.id) },
+      where: { id: session.user.id },
       select: { profileImage: true }
     });
 
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     // Update user profile image path in database
     const urlPath = `/uploads/profiles/${fileName}`;
     await prisma.user.update({
-      where: { id: parseInt(session.user.id) },
+      where: { id: session.user.id },
       data: { profileImage: urlPath }
     });
 
@@ -97,7 +97,7 @@ export async function DELETE(req: NextRequest) {
 
     // Get current user's profile image
     const user = await prisma.user.findUnique({
-      where: { id: parseInt(session.user.id) },
+      where: { id: session.user.id },
       select: { profileImage: true }
     });
 
@@ -112,7 +112,7 @@ export async function DELETE(req: NextRequest) {
 
       // Update database
       await prisma.user.update({
-        where: { id: parseInt(session.user.id) },
+        where: { id: session.user.id },
         data: { profileImage: null }
       });
     }

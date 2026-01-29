@@ -232,7 +232,7 @@ export async function PATCH(request: NextRequest) {
 
     // If no explicit full name provided but name parts changed, recompute display name
     if (!('name' in data) && ('firstName' in data || 'middleName' in data || 'sirName' in data)) {
-      const existing = await prisma.user.findUnique({ where: { id: Number(userId) }, select: { firstName: true, middleName: true, sirName: true } });
+  const existing = await prisma.user.findUnique({ where: { id: String(userId) }, select: { firstName: true, middleName: true, sirName: true } });
       const fn = (data.firstName !== undefined ? data.firstName : existing?.firstName) || '';
       const mn = (data.middleName !== undefined ? data.middleName : existing?.middleName) || '';
       const sn = (data.sirName !== undefined ? data.sirName : existing?.sirName) || '';
@@ -241,7 +241,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const updated = await prisma.user.update({
-      where: { id: Number(userId) },
+      where: { id: String(userId) },
       data,
       select: { id: true, name: true, email: true, role: true, phone: true, firstName: true, middleName: true, sirName: true, age: true, gender: true, createdAt: true, updatedAt: true },
     });
@@ -262,7 +262,7 @@ export async function DELETE(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const body = await request.json();
-    const userId = Number(body?.userId);
+  const userId = String(body?.userId);
     const force = Boolean(body?.force);
     if (!userId) return NextResponse.json({ success: false, message: 'Missing userId' }, { status: 400 });
 

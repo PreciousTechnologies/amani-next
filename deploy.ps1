@@ -21,7 +21,7 @@ vercel
 Write-Host "🎉 Deployment completed!" -ForegroundColor Green
 Write-Host ""
 Write-Host "📋 Next Steps:" -ForegroundColor Yellow
-Write-Host "1. Set up your database (Supabase recommended)" -ForegroundColor White
+Write-Host "1. Set up your database (Supabase is recommended)" -ForegroundColor White
 Write-Host "2. Add environment variables in Vercel dashboard" -ForegroundColor White
 Write-Host "3. Run database migrations" -ForegroundColor White
 Write-Host "4. Test your deployment" -ForegroundColor White

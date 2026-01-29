@@ -17,7 +17,7 @@ export async function GET() {
 
     // Fetch user data from database
     const user = await prisma.user.findUnique({
-      where: { id: parseInt(session.user.id) },
+      where: { id: session.user.id },
       include: {
         zone: {
           select: {
@@ -130,7 +130,7 @@ export async function PUT(request: Request) {
 
     // Update user in database
     const updatedUser = await prisma.user.update({
-      where: { id: parseInt(session.user.id) },
+      where: { id: session.user.id },
       data: updateData,
       include: {
         zone: {

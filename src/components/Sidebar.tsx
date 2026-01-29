@@ -21,6 +21,14 @@ import {
   XMarkIcon,
   ShieldCheckIcon,
   CameraIcon,
+  MapPinIcon,
+  BuildingOfficeIcon,
+  BanknotesIcon,
+  GlobeAltIcon,
+  BuildingStorefrontIcon,
+  RectangleStackIcon,
+  UserPlusIcon,
+  PresentationChartBarIcon,
 } from '@heroicons/react/24/outline';
 import { useSession, signOut } from 'next-auth/react';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -42,17 +50,59 @@ const navigationSections = [
     ]
   },
   {
-    title: 'MEMBER AREA',
+    title: 'GEOGRAPHIC MANAGEMENT',
     items: [
-      { name: 'Events', href: '/events', icon: CalendarIcon, description: 'Church events and service management' },
+      { name: 'Countries', href: '/admin/geography/countries', icon: GlobeAltIcon, description: 'Manage countries and geographic regions' },
+      { name: 'Regions', href: '/admin/geography/regions', icon: MapPinIcon, description: 'Manage regional divisions' },
+      { name: 'Districts', href: '/admin/geography/districts', icon: BuildingOfficeIcon, description: 'Manage district boundaries' },
+    ]
+  },
+  {
+    title: 'CHURCH ORGANIZATION',
+    items: [
+      { name: 'Service Regions', href: '/admin/organization/regions', icon: RectangleStackIcon, description: 'Manage service regions' },
+      { name: 'Service Centres', href: '/admin/organization/centres', icon: BuildingStorefrontIcon, description: 'Manage service centres' },
+      { name: 'Service Areas', href: '/admin/organization/areas', icon: CubeIcon, description: 'Manage service areas' },
+      { name: 'Zones & Cells', href: '/admin/organization/zones', icon: UserGroupIcon, description: 'Manage zones and cells' },
+    ]
+  },
+  {
+    title: 'MEMBER MANAGEMENT',
+    items: [
+      { name: 'Member Directory', href: '/members', icon: UsersIcon, description: 'Complete member database with profiles' },
+      { name: 'Add New Member', href: '/members/new', icon: UserPlusIcon, description: 'Register new church members' },
+      { name: 'Member Reports', href: '/members/reports', icon: PresentationChartBarIcon, description: 'Member statistics and analytics' },
+    ]
+  },
+  {
+    title: 'FINANCIAL MANAGEMENT',
+    items: [
+      { name: 'Sunday Offerings', href: '/offerings', icon: BanknotesIcon, description: 'Record and track weekly offerings' },
+      { name: 'Financial Reports', href: '/offerings/reports', icon: ChartBarIcon, description: 'Financial analytics and summaries' },
+    ]
+  },
+  {
+    title: 'EVENTS & ACTIVITIES',
+    items: [
+      { name: 'All Events', href: '/events', icon: CalendarIcon, description: 'Church events and service management' },
+      { name: 'Create Event', href: '/events/new', icon: ClipboardDocumentCheckIcon, description: 'Create new church events' },
+      { name: 'Guest Events', href: '/events/guest', icon: UserGroupIcon, description: 'Events open to non-members' },
+      { name: 'Event Analytics', href: '/events/analytics', icon: PresentationChartBarIcon, description: 'Event attendance and impact reports' },
+    ]
+  },
+  {
+    title: 'MINISTRY ACTIVITIES',
+    items: [
       { name: 'Evangelism', href: '/evangelism', icon: HeartIcon, description: 'Outreach programs and mission activities' },
+      { name: 'Weekly Reports', href: '/reports/weekly', icon: DocumentChartBarIcon, description: 'Cell and zone weekly reports' },
       { name: 'Donation', href: '/donation', icon: DocumentTextIcon, description: 'Support the ministry' },
     ]
   },
   {
-    title: 'TOOLS',
+    title: 'TOOLS & UTILITIES',
     items: [
       { name: 'QR Codes', href: '/qr', icon: QrCodeIcon, description: 'Your membership and RSVP QR codes' },
+      { name: 'QR Scanner', href: '/scanner', icon: CameraIcon, description: 'Digital attendance and check-in system' },
       { name: 'Settings', href: '/settings', icon: Cog6ToothIcon, description: 'System configuration and preferences' },
     ]
   }
@@ -63,10 +113,17 @@ const adminSections = [
     title: 'ADMIN CONTROLS',
     items: [
       { name: 'Admin Panel', href: '/admin', icon: ShieldCheckIcon, description: 'System administration and management' },
-  { name: 'Members', href: '/admin/users', icon: UsersIcon, description: 'Manage all members and admins' },
-  { name: 'Reports', href: '/reports', icon: DocumentChartBarIcon, description: 'Generate and view reports' },
+      { name: 'User Management', href: '/admin/users', icon: UsersIcon, description: 'Manage all members and admins' },
       { name: 'System Logs', href: '/admin/logs', icon: ClipboardDocumentListIcon, description: 'Monitor system activities and audit trails' },
-  { name: 'QR Scanner', href: '/scanner', icon: QrCodeIcon, description: 'Digital attendance and check-in system' },
+    ]
+  },
+  {
+    title: 'ADVANCED REPORTING',
+    items: [
+      { name: 'Executive Reports', href: '/reports/executive', icon: PresentationChartBarIcon, description: 'High-level organizational reports' },
+      { name: 'Geographic Analytics', href: '/reports/geography', icon: GlobeAltIcon, description: 'Geographic distribution and growth' },
+      { name: 'Financial Analytics', href: '/reports/financial', icon: BanknotesIcon, description: 'Comprehensive financial analysis' },
+      { name: 'Growth Metrics', href: '/reports/growth', icon: ChartBarIcon, description: 'Church growth and development metrics' },
     ]
   }
 ];
